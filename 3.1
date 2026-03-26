@@ -1,0 +1,206 @@
+//Pair.h
+#pragma once
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Pair
+{
+protected:
+    double a, b;
+
+public:
+    // Конструктор з параметрами та за замовчуванням
+    Pair(double x = 0, double y = 0);
+
+    // Конструктор копіювання
+    Pair(const Pair& p);
+
+    // Методи отримання значень (getter)
+    double getA() const { return a; }
+    double getB() const { return b; }
+
+    // Методи встановлення значень (з перевіркою!)
+    void setA(double value);
+    void setB(double value);
+
+    // Метод обчислення добутку чисел
+    double product() const;
+
+    // Перетворення до рядка (операція приведення типу)
+    operator string() const;
+
+    // Операції вводу/виводу
+    friend ostream& operator<<(ostream& out, const Pair& p);
+    friend istream& operator>>(istream& in, Pair& p);
+};
+//Rectangle.h
+#pragma once
+#include "Pair.h"
+
+class Rectangle : public Pair
+{
+public:
+    // Конструктори
+    Rectangle(double a = 0, double b = 0);
+    Rectangle(const Rectangle& r);
+
+    // Методи обчислення периметру та площі
+    double perimeter() const;
+    double area() const;
+
+    // Перетворення до рядка
+    operator string() const;
+
+    // Вивід
+    friend ostream& operator<<(ostream& out, const Rectangle& r);
+};
+//Pair.cpp
+#include "Pair.h"
+#include <sstream>
+#include <cstdlib>
+
+// Конструктор з перевіркою через set-методи
+Pair::Pair(double x, double y)
+{
+    setA(x);
+    setB(y);
+}
+
+// Конструктор копіювання
+Pair::Pair(const Pair& p)
+{
+    a = p.a;
+    b = p.b;
+}
+
+// Встановлення значення a з перевіркою
+void Pair::setA(double value)
+{
+    if (value < 0)
+    {
+        cout << "Error: a must be >= 0\n";
+        exit(1); // завершення програми при помилці
+    }
+    a = value;
+}
+
+// Встановлення значення b з перевіркою
+void Pair::setB(double value)
+{
+    if (value < 0)
+    {
+        cout << "Error: b must be >= 0\n";
+        exit(1);
+    }
+    b = value;
+}
+
+// Обчислення добутку
+double Pair::product() const
+{
+    return a * b;
+}
+
+// Перетворення до рядка
+Pair::operator string() const
+{
+    stringstream ss;
+    ss << "(" << a << ", " << b << ")";
+    return ss.str();
+}
+
+// Вивід об'єкта
+ostream& operator<<(ostream& out, const Pair& p)
+{
+    return out << (string)p;
+}
+
+// Ввід об'єкта
+istream& operator>>(istream& in, Pair& p)
+{
+    double x, y;
+    cout << "a = "; in >> x;
+    cout << "b = "; in >> y;
+
+    p.setA(x);
+    p.setB(y);
+
+    return in;
+}
+//Rectangle.cpp
+#include "Rectangle.h"
+#include <sstream>
+
+// Конструктор (виклик базового класу)
+Rectangle::Rectangle(double a, double b) : Pair(a, b) {}
+
+// Конструктор копіювання
+Rectangle::Rectangle(const Rectangle& r) : Pair(r) {}
+
+// Обчислення периметру
+double Rectangle::perimeter() const
+{
+    return 2 * (a + b);
+}
+
+// Обчислення площі
+double Rectangle::area() const
+{
+    return a * b;
+}
+
+// Перетворення до рядка
+Rectangle::operator string() const
+{
+    stringstream ss;
+    ss << "Rectangle: a=" << a << ", b=" << b;
+    return ss.str();
+}
+
+// Вивід
+ostream& operator<<(ostream& out, const Rectangle& r)
+{
+    return out << (string)r;
+}
+//main.cpp
+#include <iostream>
+#include "Rectangle.h"
+
+using namespace std;
+
+// Функція, що отримує і повертає базовий клас (демонстрація підстановки)
+Pair makePair(Pair p)
+{
+    return p;
+}
+
+int main()
+{
+    // Створення об'єкта базового класу
+    Pair p1;
+    cin >> p1; // ввід
+    cout << "Pair: " << p1 << endl;
+    cout << "Product: " << p1.product() << endl;
+
+    // Створення об'єкта похідного класу
+    Rectangle r1(3, 4);
+    cout << r1 << endl;
+    cout << "Perimeter: " << r1.perimeter() << endl;
+    cout << "Area: " << r1.area() << endl;
+
+    // Масив об'єктів
+    Rectangle arr[2] = { Rectangle(2,3), Rectangle(5,6) };
+
+    cout << "\nArray of rectangles:\n";
+    for (int i = 0; i < 2; i++)
+    {
+        cout << arr[i] << endl;
+    }
+
+    // Демонстрація принципу підстановки
+    Pair p2 = makePair(r1); // Rectangle -> Pair
+    cout << "\nSubstitution result: " << p2 << endl;
+
+    return 0;
+}
